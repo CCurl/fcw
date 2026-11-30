@@ -1,0 +1,10 @@
+.vs
+.vscode
+fcw.vcxproj.user
+enc_temp_folder
+Debug/
+fcw/
+Release/
+fcw.vcxproj.user
+tlin
+*.exe
