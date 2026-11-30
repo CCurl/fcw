@@ -646,7 +646,6 @@ I26      rd   3 ; buf
 I27      rd   1 ; #n
 I36      rd   1 ; x
 I64      rd   1 ; pv
-A        rd   1
 rstk     rd 256
 locs     rd 500
 

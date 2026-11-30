@@ -455,7 +455,6 @@ void generateCode() {
             printf("\n%-8s rd %3d ; %s", asmName(i), symbols[i].sz, symbols[i].name);
         }
     }
-    printf("\nA        rd   1");
     printf("\nrstk     rd 256");
     printf("\nlocs     rd %d\n", LOCS_SZ);
     genSysSpecific('I');
