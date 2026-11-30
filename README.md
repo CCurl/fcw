@@ -26,14 +26,14 @@ The compiler follows a streamlined three-phase approach:
 
 ## Building a program using the FCW compiler
 - Run `fcw` with a source file as an argument (e.g., `fcw myprog.fth`).
-- The programs take a single parameter, the name of a source file.
-- The programs write the generated source to stdout.
+- The program takes a single parameter, the name of a source file.
+- The program writes the generated source to stdout.
 - Any errors detected are written to stderr.
 - Redirect the output into a file (e.g. - `fcw pgm.fth > pgm.asm`).
-- Execute `fasm` using that file for input (e.g. - `fasm pgm.asm`).
+- Execute `fasm` using that file as input (e.g. - `fasm pgm.asm`).
 
 ### Examples:
-- Windows: see the 'make.bat' file.
+- See the 'make.bat' file.
 
 ### Constants and Configuration
 
@@ -73,7 +73,7 @@ typedef struct {
   - Decimal: `#123` or `123` (prefix `#` or none)
   - Hexadecimal: `$FF` (prefix `$`)
   - Character literals: `'Y'` (single quotes)
-  - Supports negative numbers with `-` prefix
+  - Supports negative numbers with `-` prefix (base 10 only)
 
 ### 2. Symbol Management
 - **`findSymbol(char *name, char type)`** - Locates symbol by name and type
@@ -136,7 +136,7 @@ The compiler uses an internal instruction set:
 **Variables:**
 ```forth
 var myVar           // Declare variable (default size 1 DWORD)
-var buf 100 allot   // Declare variable with size 100 DWORDs
+var buf 100 allot   // Declare variable with size 100 CHARs
 ```
 
 **Functions:**
