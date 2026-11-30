@@ -7,7 +7,7 @@ section '.code' code readable executable
 start:
 	LEA  EBP, [rstk]
 	LEA  EDI, [locs]
-	CALL F34
+	CALL F33
 	JMP  F1
 
 ;================== MACROS ===================
@@ -31,8 +31,8 @@ F1: ; bye
 F2: ; emit
 	RETtoEBP
 	PUSH ECX
-	MOV  [I37], EAX
-	cinvoke printf, "%c", [I37]
+	MOV  [I36], EAX
+	cinvoke printf, "%c", [I36]
 	POP  ECX
 	POP  EAX ; Drop TOS
 	RETfromEBP
@@ -46,14 +46,14 @@ F2: ; emit
 F3: ; @a
 	RETtoEBP
 	PUSH EAX
-	MOV  EAX, [A]
+	MOV  EAX, ECX
 	MOV  EAX, [EAX]
 	RETfromEBP
 
 F4: ; !a
 	RETtoEBP
 	MOV  EBX, EAX
-	MOV  EAX, [A]
+	MOV  EAX, ECX
 	MOV  [EAX], EBX
 	POP  EAX
 	RETfromEBP
@@ -62,9 +62,9 @@ F5: ; @a+
 	RETtoEBP
 	CALL F3 ; @a
 	PUSH EAX
-	MOV  EAX, [A]
+	MOV  EAX, ECX
 	ADD  EAX, 4
-	MOV  [A], EAX
+	MOV  ECX, EAX
 	POP  EAX
 	RETfromEBP
 
@@ -72,9 +72,9 @@ F6: ; !a+
 	RETtoEBP
 	CALL F4 ; !a
 	PUSH EAX
-	MOV  EAX, [A]
+	MOV  EAX, ECX
 	ADD  EAX, 4
-	MOV  [A], EAX
+	MOV  ECX, EAX
 	POP  EAX
 	RETfromEBP
 
@@ -82,9 +82,9 @@ F7: ; @a-
 	RETtoEBP
 	CALL F3 ; @a
 	PUSH EAX
-	MOV  EAX, [A]
+	MOV  EAX, ECX
 	SUB  EAX, 4
-	MOV  [A], EAX
+	MOV  ECX, EAX
 	POP  EAX
 	RETfromEBP
 
@@ -92,16 +92,16 @@ F8: ; !a-
 	RETtoEBP
 	CALL F4 ; !a
 	PUSH EAX
-	MOV  EAX, [A]
+	MOV  EAX, ECX
 	SUB  EAX, 4
-	MOV  [A], EAX
+	MOV  ECX, EAX
 	POP  EAX
 	RETfromEBP
 
 F9: ; c@a
 	RETtoEBP
 	PUSH EAX
-	MOV  EAX, [A]
+	MOV  EAX, ECX
 	MOV  AL, [EAX]
 	AND  EAX, 0xFF
 	RETfromEBP
@@ -109,7 +109,7 @@ F9: ; c@a
 F10: ; c!a
 	RETtoEBP
 	MOV  EBX, EAX
-	MOV  EAX, [A]
+	MOV  EAX, ECX
 	MOV  [EAX], BL
 	POP  EAX
 	RETfromEBP
@@ -117,94 +117,77 @@ F10: ; c!a
 F11: ; c@a+
 	RETtoEBP
 	CALL F9 ; c@a
-	INC  [A]
+	INC  ECX
 	RETfromEBP
 
 F12: ; c!a+
 	RETtoEBP
 	CALL F10 ; c!a
-	INC  [A]
+	INC  ECX
 	RETfromEBP
 
 F13: ; c@a-
 	RETtoEBP
 	CALL F9 ; c@a
-	DEC  [A]
+	DEC  ECX
 	RETfromEBP
 
 F14: ; c!a-
 	RETtoEBP
 	CALL F10 ; c!a
-	DEC  [A]
+	DEC  ECX
 	RETfromEBP
 
 F15: ; +L
 	RETtoEBP
 	ADD  EDI, 24
 	PUSH EAX
-	MOV  EAX, [A]
-	MOV  EBX, EAX
-	LEA  EAX, [EDI+0]
-	MOV  [EAX], EBX
+	MOV  EAX, ECX
+	MOV  [EDI+0], EAX
 	POP  EAX
 	RETfromEBP
 
 F16: ; -L
 	RETtoEBP
 	PUSH EAX
-	LEA  EAX, [EDI+0]
-	MOV  EAX, [EAX]
-	MOV  [A], EAX
+	MOV  EAX, [EDI+0]
+	MOV  ECX, EAX
 	POP  EAX
 	SUB  EDI, 24
 	RETfromEBP
 
-F17: ; 0=
-	RETtoEBP
-	MOV  EBX, EAX
-	MOV  EAX, 0
-	CMP  EBX, EAX
-	MOV  EAX, 0
-	JNZ  @F
-	DEC  EAX
-@@:
-	RETfromEBP
-
-F18: ; ztype
+F17: ; ztype
 	RETtoEBP
 	CALL F15 ; +L
-	MOV  [A], EAX
+	MOV  ECX, EAX
 	POP  EAX
-Tgt19:
+Tgt18:
 	CALL F11 ; c@a+
-	PUSH EAX
-	CALL F17 ; 0=
 	TEST EAX, EAX
-	POP  EAX
-	JZ   Tgt20
+	JNZ  Tgt19
 	POP  EAX
 	CALL F16 ; -L
 	RETfromEBP
-Tgt20:
+Tgt19:
 	CALL F2 ; emit
-	JMP  Tgt19
+	JMP  Tgt18
 	RETfromEBP
 
-F21: ; cr
+F20: ; cr
 	RETtoEBP
 	PUSH EAX
 	MOV  EAX, 10
 	CALL F2 ; emit
 	RETfromEBP
 
-F22: ; space
+F21: ; space
 	RETtoEBP
 	PUSH EAX
 	MOV  EAX, 32
 	CALL F2 ; emit
 	RETfromEBP
 
-F23: ; negate
+F22: ; negate
 	RETtoEBP
 	PUSH EAX
 	MOV  EAX, 0
@@ -214,12 +197,12 @@ F23: ; negate
 	SUB  EAX, EBX
 	RETfromEBP
 
-F27: ; (.)
+F26: ; (.)
 	RETtoEBP
 	CALL F15 ; +L
 	PUSH EAX
-	LEA  EAX, [I26] ; #n
-	MOV  [A], EAX
+	LEA  EAX, [I25] ; #n
+	MOV  ECX, EAX
 	MOV  EAX, 0
 	PUSH EAX
 	CALL F14 ; c!a-
@@ -234,18 +217,18 @@ F27: ; (.)
 @@:
 	TEST EAX, EAX
 	POP  EAX
-	JZ   Tgt28
+	JZ   Tgt27
 	PUSH EAX
 	MOV  EAX, 1
 	MOV  EBX, EAX
-	LEA  EAX, [I26] ; #n
+	LEA  EAX, [I25] ; #n
 	MOV  [EAX], BL
 	POP  EAX
-	CALL F23 ; negate
+	CALL F22 ; negate
+Tgt27:
 Tgt28:
-Tgt29:
 	MOV  EBX, EAX
-	MOV  EAX, [I24]
+	MOV  EAX, [I23]
 	XCHG EAX, EBX
 	CDQ
 	IDIV EBX
@@ -262,38 +245,36 @@ Tgt29:
 @@:
 	TEST EAX, EAX
 	POP  EAX
-	JZ   Tgt30
+	JZ   Tgt29
 	ADD  EAX, 7
-Tgt30:
+Tgt29:
 	CALL F14 ; c!a-
 	TEST EAX, EAX
-	JNZ  Tgt29
+	JNZ  Tgt28
 	POP  EAX
 	PUSH EAX
-	LEA  EAX, [I26] ; #n
-	MOV  AL, [EAX]
-	AND  EAX, 0xFF
+	MOVZX EAX, BYTE [I25]
 	TEST EAX, EAX
 	POP  EAX
-	JZ   Tgt31
+	JZ   Tgt30
 	PUSH EAX
 	MOV  EAX, 45
 	CALL F14 ; c!a-
-Tgt31:
+Tgt30:
 	PUSH EAX
-	MOV  EAX, [A]
+	MOV  EAX, ECX
 	INC  EAX
-	CALL F18 ; ztype
+	CALL F17 ; ztype
 	CALL F16 ; -L
 	RETfromEBP
 
-F32: ; .
+F31: ; .
 	RETtoEBP
-	CALL F27 ; (.)
-	CALL F22 ; space
+	CALL F26 ; (.)
+	CALL F21 ; space
 	RETfromEBP
 
-F33: ; Mil
+F32: ; Mil
 	RETtoEBP
 	PUSH EAX
 	MOV  EAX, 1000
@@ -303,29 +284,29 @@ F33: ; Mil
 	IMUL EAX, EBX
 	RETfromEBP
 
-F34: ; main
+F33: ; main
 	RETtoEBP
 	PUSH EAX
 	MOV  EAX, 10
-	MOV  [I24], EAX
+	MOV  [I23], EAX
 	MOV  EAX, 115
 	CALL F2 ; emit
 	PUSH EAX
 	MOV  EAX, 999
-	CALL F33 ; Mil
+	CALL F32 ; Mil
 	PUSH EAX
-	CALL F27 ; (.)
-Tgt35:
+	CALL F26 ; (.)
+Tgt34:
 	DEC  EAX
-	JNZ  Tgt35
+	JNZ  Tgt34
 	PUSH EAX
 	MOV  EAX, 101
 	CALL F2 ; emit
-	CALL F21 ; cr
+	CALL F20 ; cr
 	PUSH EAX
-	LEA  EAX, [S36]
-	CALL F18 ; ztype
-	CALL F21 ; cr
+	LEA  EAX, [S35]
+	CALL F17 ; ztype
+	CALL F20 ; cr
 	CALL F1 ; bye
 	RETfromEBP
 
@@ -333,15 +314,14 @@ Tgt35:
 section '.data' data readable writeable
 ;---------------------------------------------
 
-; code: 10000 entries, 224 used
+; code: 10000 entries, 212 used
 ; heap: 5000 bytes, 144 used
-; symbols: 1000 entries, 37 used
-S36      db "bye", 0
-I24      rd   1 ; base
-I25      rd   3 ; buf
-I26      rd   1 ; #n
-I37      rd   1 ; pv
-A        rd   1
+; symbols: 1000 entries, 36 used
+S35      db "bye", 0
+I23      rd   1 ; base
+I24      rd   3 ; buf
+I25      rd   1 ; #n
+I36      rd   1 ; pv
 rstk     rd 256
 locs     rd 500
 

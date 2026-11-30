@@ -16,7 +16,7 @@ typedef struct { char type, name[23]; char asmName[8]; int sz; char *str; } SYM_
 
 int ch=32, is_num, int_val, is_eof=0, cur_lnum, cur_off;
 int numSymbols, hHere=0, stk[64], sp=0;
-int opcodes[CODE_SZ], arg1[CODE_SZ], here;
+int opcodes[CODE_SZ], arg1[CODE_SZ], arg2[CODE_SZ], here;
 char heap[HEAP_SZ], token[32], cur_line[256] = { 0 };
 SYM_T symbols[SYMS_SZ];
 FILE *input_fp = NULL;
@@ -127,6 +127,7 @@ enum {
     , POPA, PUSHA, SWAP, SP4, JMP, JMPZ, JMPNZ, TARGET
     , CALL, RETURN, MOVAB, MOVAC, MOVAD, SYS, POPB, TESTA
     , CODE, ADDEDI, SUBEDI, EDIOFF, AFET, ASTO, AINC, ADEC
+    , STOREIMM, STOREEDI, FETCHEDI, CFETCHA, ZEQ
 };
 
 int optimizeIRL() {
@@ -170,6 +171,27 @@ int optimizeIRL() {
         if (((op == INCTOS) || (op == DECTOS)) && (op1 == TESTA)) {
             opcodes[i+1] = NOTHING;
         }
+        if ((op == PUSHA) && (op1 == LIT) && (op2 == STOREA) && (op3 == POPA)) {
+            opcodes[i+2] = STOREIMM;
+            arg2[i+2] = arg1[i+1];
+            opcodes[i] = opcodes[i+1] = opcodes[i+3] = NOTHING;
+        }
+        if ((op == MOVAB) && (op1 == EDIOFF) && (op2 == STORE)) {
+            opcodes[i+1] = STOREEDI;
+            opcodes[i] = opcodes[i+2] = NOTHING;
+        }
+        if ((op == EDIOFF) && (op1 == FETCH)) {
+            opcodes[i] = FETCHEDI;
+            opcodes[i+1] = NOTHING;
+        }
+        if ((op == VARADDR) && (op1 == CFETCH)) {
+            opcodes[i] = CFETCHA;
+            opcodes[i+1] = NOTHING;
+        }
+        if ((op == ZEQ) && (op1 == TESTA) && (op2 == POPA) && ((op3 == JMPZ) || (op3 == JMPNZ))) {
+            opcodes[i+3] = (op3 == JMPZ) ? JMPNZ : JMPZ;
+            opcodes[i] = NOTHING;
+        }
     }
     for (int i = here; 1 <= i; i--) {
         if (opcodes[i] == NOTHING) {
@@ -177,6 +199,7 @@ int optimizeIRL() {
             for (int j = i; j < here; j++) {
                 opcodes[j] = opcodes[j+1];
                 arg1[j] = arg1[j+1];
+                arg2[j] = arg2[j+1];
             }
             here--;
         }
@@ -244,6 +267,11 @@ void genCode() {
             BCASE ASTO:    printf("\n\tMOV  ECX, EAX");
             BCASE AINC:    printf("\n\tINC  ECX");
             BCASE ADEC:    printf("\n\tDEC  ECX");
+            BCASE STOREIMM: printf("\n\tMOV  DWORD [%s], %d", an, arg2[i]);
+            BCASE STOREEDI: printf("\n\tMOV  [EDI+%d], EAX", a1);
+            BCASE FETCHEDI: printf("\n\tMOV  EAX, [EDI+%d]", a1);
+            BCASE CFETCHA:  printf("\n\tMOVZX EAX, BYTE [%s]", an);
+            BCASE ZEQ:      printf("\n\tCMP  EAX, 1\n\tSBB  EAX, EAX"); // -1 if TOS is 0, else 0
         }
     }
 }
@@ -292,6 +320,7 @@ void statement() {
     else if (accept("c!"))     { gen(POPB); gen(CSTORE); gen(POPA); }
     else if (accept("1+"))     { gen(INCTOS); }
     else if (accept("1-"))     { gen(DECTOS); }
+    else if (accept("0="))     { gen(ZEQ); }
     else if (accept("if"))     { push(addSymbol("",'T')); gen(TESTA); gen(POPA); gen1(JMPZ, stk[sp]); }
     else if (accept("else"))   { msg(1, "ERROR: ELSE not implemented"); }
     else if (accept("then"))   { gen1(TARGET, pop()); }

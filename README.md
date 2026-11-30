@@ -121,7 +121,13 @@ The compiler uses an internal instruction set:
 - `LIT` - Literal values
 - `PLEQ` - Plus-store operation (`+!`)
 - `INCTOS`, `DECTOS` - Increment/decrement top of stack
+- `ZEQ` - `0=` (true is -1, false is 0)
 - `CODE` - Embed straight FASM code into assembly file
+
+**Fused (optimizer-only) forms:**
+- `STOREIMM` - Store a literal to a variable (`MOV DWORD [var], n`)
+- `STOREEDI`, `FETCHEDI` - Store/fetch at `[EDI+offset]`
+- `CFETCHA` - Byte fetch from a variable (`MOVZX EAX, BYTE [var]`)
 
 ### 4. Parser and Code Generator
 

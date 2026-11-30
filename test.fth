@@ -13,7 +13,6 @@ var base
 : +L +locs  a@ l0 ! ;
 : -L l0 @ a!  -locs ;
 
-: 0= 0 = ;
 : ztype ( a-- ) +L  a!
 	begin
 		c@a+ dup 0= 
